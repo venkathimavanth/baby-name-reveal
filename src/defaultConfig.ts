@@ -22,8 +22,8 @@ export const PRIVATE_FAMILY_PHOTOS: GalleryPhoto[] = [
   {
     id: 'priv-4',
     src: './images/private-4.jpg',
-    caption: 'A Father’s Whole World',
-    subcaption: 'First hold, forever love',
+    caption: 'Good to Know You!',
+    subcaption: 'Now excuse me… it’s time for my sleep!',
   },
 ];
 
@@ -49,8 +49,8 @@ export const STOCK_PLACEHOLDER_PHOTOS: GalleryPhoto[] = [
   {
     id: 'stock-4',
     src: './images/slide-4.svg',
-    caption: 'Our Greatest Joy',
-    subcaption: 'Little Miss Samaira',
+    caption: 'Good to Know You!',
+    subcaption: 'Now excuse me… it’s time for my sleep!',
   },
 ];
 
