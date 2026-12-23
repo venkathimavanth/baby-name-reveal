@@ -167,19 +167,26 @@ export function RevealView({
         {/* Celebratory Photo Slideshow */}
         {activeSlide && (
           <div className="mx-auto max-w-2xl">
-            <div className="relative overflow-hidden rounded-2xl border border-champagne/45 bg-parchment shadow-md aspect-[10/7]">
+            <div className="relative overflow-hidden rounded-2xl border border-champagne/45 bg-parchment shadow-md h-[390px] sm:h-[500px]">
+              {/* Soft blurred ambient backdrop so portrait & landscape photos both fit uncropped */}
+              <img
+                src={activeSlide.src}
+                alt=""
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-2xl opacity-45"
+              />
               <img
                 key={activeSlide.id + '-' + slideIndex}
                 src={activeSlide.src}
                 alt={activeSlide.caption || 'Celebration slide'}
-                className="h-full w-full object-cover animate-ken-burns"
+                className="relative z-[1] h-full w-full object-contain pb-16 sm:pb-20 animate-ken-burns"
               />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-ink/75 via-ink/30 to-transparent px-5 pb-5 pt-12 text-left text-cream">
+              <div className="absolute inset-x-0 bottom-0 z-[2] bg-gradient-to-t from-ink/82 via-ink/42 to-transparent px-5 pb-4 pt-12 text-left text-cream">
                 <p className="font-display text-2xl sm:text-3xl font-medium leading-tight">
                   {activeSlide.caption}
                 </p>
                 {activeSlide.subcaption && (
-                  <p className="mt-1 text-xs sm:text-sm text-cream/85">{activeSlide.subcaption}</p>
+                  <p className="mt-1 text-xs sm:text-sm text-cream/90">{activeSlide.subcaption}</p>
                 )}
               </div>
 
@@ -191,7 +198,7 @@ export function RevealView({
                       setSlideIndex((prev) => (prev - 1 + slides.length) % slides.length)
                     }
                     aria-label="Previous slide"
-                    className="absolute left-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-cream/85 text-ink shadow-sm transition hover:bg-cream cursor-pointer"
+                    className="absolute left-3 top-1/2 z-[3] -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-cream/85 text-ink shadow-sm transition hover:bg-cream cursor-pointer"
                   >
                     <ChevronLeft className="h-5 w-5" />
                   </button>
@@ -199,7 +206,7 @@ export function RevealView({
                     type="button"
                     onClick={() => setSlideIndex((prev) => (prev + 1) % slides.length)}
                     aria-label="Next slide"
-                    className="absolute right-3 top-1/2 -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-cream/85 text-ink shadow-sm transition hover:bg-cream cursor-pointer"
+                    className="absolute right-3 top-1/2 z-[3] -translate-y-1/2 flex h-9 w-9 items-center justify-center rounded-full bg-cream/85 text-ink shadow-sm transition hover:bg-cream cursor-pointer"
                   >
                     <ChevronRight className="h-5 w-5" />
                   </button>

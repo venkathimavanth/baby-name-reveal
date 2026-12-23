@@ -5,6 +5,27 @@ const CONFIG_STORAGE_KEY = 'baby_reveal_config_v3';
 const SCORES_STORAGE_KEY = 'baby_reveal_scores_v1';
 const SUPABASE_SETTINGS_KEY = 'baby_reveal_supabase_v1';
 const COMPLETED_SESSION_KEY = 'baby_reveal_completed_session_v1';
+const SHOW_PHOTOS_KEY = 'baby_reveal_show_photos_v1';
+
+/**
+ * Checks for ?images=true in the URL. When present, persists the flag in
+ * localStorage and strips the query param cleanly from the browser address bar.
+ */
+export function resolveShowPhotosFlag(): boolean {
+  try {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get('images') === 'true') {
+      localStorage.setItem(SHOW_PHOTOS_KEY, 'true');
+      url.searchParams.delete('images');
+      const cleanUrl = `${url.pathname}${url.search}${url.hash}`;
+      window.history.replaceState({}, '', cleanUrl);
+      return true;
+    }
+    return localStorage.getItem(SHOW_PHOTOS_KEY) === 'true';
+  } catch {
+    return false;
+  }
+}
 
 export function readCompletedSession(): PlayerScore | null {
   try {

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
   ArrowRight,
@@ -52,6 +52,36 @@ export function QuizView({ config, playerName, onComplete, onQuit }: QuizViewPro
   const [eliminatedSlots, setEliminatedSlots] = useState<number[]>([]);
   const [wrongCount, setWrongCount] = useState(0);
   const [swapTick, setSwapTick] = useState<Record<number, number>>({});
+  const reactionRef = useRef<HTMLDivElement>(null);
+
+  const scrollToReaction = useCallback(() => {
+    const runScroll = () => {
+      const target = reactionRef.current;
+      const bottomY = Math.max(
+        0,
+        (document.scrollingElement?.scrollHeight ?? document.documentElement.scrollHeight) -
+          window.innerHeight
+      );
+      try {
+        if (target) {
+          target.scrollIntoView({ behavior: 'smooth', block: 'end' });
+        }
+        window.scrollTo({ top: bottomY, behavior: 'smooth' });
+      } catch {
+        window.scrollTo(0, bottomY);
+      }
+    };
+
+    window.requestAnimationFrame(() => {
+      window.setTimeout(runScroll, 80);
+    });
+  }, []);
+
+  useEffect(() => {
+    if (feedback) {
+      scrollToReaction();
+    }
+  }, [feedback, scrollToReaction]);
 
   const questions = config.questions;
   const question = questions[currentIndex];
@@ -73,6 +103,7 @@ export function QuizView({ config, playerName, onComplete, onQuit }: QuizViewPro
     setWrongCount(0);
     setRealNamePlaced(false);
     setSwapTick({});
+    window.scrollTo({ top: 0, behavior: 'smooth' });
 
     if (question?.isNameReveal && question.reserveWrongOptions?.length) {
       setVisibleNames([...question.options]);
@@ -312,7 +343,7 @@ export function QuizView({ config, playerName, onComplete, onQuit }: QuizViewPro
       </div>
 
       {/* Main Quiz Card */}
-      <div className="heirloom-card heirloom-frame rounded-3xl px-5 py-7 sm:px-10 sm:py-10">
+      <div className="heirloom-card heirloom-frame rounded-3xl px-5 py-7 sm:px-10 sm:py-10 mb-6">
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <span
             className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold uppercase tracking-[0.16em] ${
@@ -410,8 +441,9 @@ export function QuizView({ config, playerName, onComplete, onQuit }: QuizViewPro
         {/* Baby Face Reaction Panel */}
         {feedback && (
           <div
+            ref={reactionRef}
             key={feedback.key}
-            className={`mt-7 flex flex-col sm:flex-row items-center gap-5 rounded-2xl border p-4 sm:p-5 ${
+            className={`mt-7 scroll-mb-8 flex flex-col sm:flex-row items-center gap-5 rounded-2xl border p-4 sm:p-5 ${
               feedback.kind === 'correct'
                 ? 'border-sage/40 bg-sage-soft/55 animate-joyful-pop'
                 : 'border-blush/40 bg-blush-soft/65 animate-gentle-shake'
@@ -425,6 +457,7 @@ export function QuizView({ config, playerName, onComplete, onQuit }: QuizViewPro
               <img
                 src={feedback.kind === 'correct' ? config.happyImage : config.angryImage}
                 alt={feedback.kind === 'correct' ? 'Happy reaction' : 'Grumpy reaction'}
+                onLoad={scrollToReaction}
                 className="h-full w-full object-cover"
               />
             </div>

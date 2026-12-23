@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
-import { DEFAULT_CONFIG } from './defaultConfig';
+import { DEFAULT_CONFIG, PRIVATE_FAMILY_PHOTOS, STOCK_PLACEHOLDER_PHOTOS } from './defaultConfig';
 import { AdminView } from './components/AdminView';
 import { GalleryView } from './components/GalleryView';
 import { Header } from './components/Header';
@@ -13,6 +13,7 @@ import {
   loadScores,
   persistConfig,
   readCompletedSession,
+  resolveShowPhotosFlag,
   saveCompletedSession,
   saveScore,
 } from './services/storage';
@@ -21,6 +22,7 @@ import { generateId } from './utils/image';
 import { musicBox } from './utils/musicBox';
 
 export function App() {
+  const [showRealPhotos] = useState<boolean>(() => resolveShowPhotosFlag());
   const [config, setConfig] = useState<QuizConfig>(DEFAULT_CONFIG);
   const [scores, setScores] = useState<PlayerScore[]>([]);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>({ mode: 'local', connected: true });
@@ -173,6 +175,14 @@ export function App() {
     return status;
   };
 
+  // Keep slideshow and gallery showing the exact same photo set based on the saved ?images=true flag.
+  const activePhotos = showRealPhotos ? PRIVATE_FAMILY_PHOTOS : STOCK_PLACEHOLDER_PHOTOS;
+  const effectiveConfig: QuizConfig = {
+    ...config,
+    celebrationSlides: activePhotos,
+    galleryPhotos: activePhotos,
+  };
+
   if (loading) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-ivory text-ink-muted">
@@ -221,7 +231,7 @@ export function App() {
 
         {view === 'reveal' && (
           <RevealView
-            config={config}
+            config={effectiveConfig}
             latestScore={latestScore}
             onOpenGallery={() => navigate('gallery')}
             onOpenLeaderboard={() => navigate('leaderboard')}
@@ -238,8 +248,8 @@ export function App() {
 
         {view === 'gallery' && (
           <GalleryView
-            photos={config.galleryPhotos}
-            babyName={config.babyName}
+            photos={effectiveConfig.galleryPhotos}
+            babyName={effectiveConfig.babyName}
             onBack={() => navigate(previousView)}
           />
         )}

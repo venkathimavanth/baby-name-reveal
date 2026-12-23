@@ -1,4 +1,58 @@
-import type { QuizConfig } from './types';
+import type { GalleryPhoto, QuizConfig } from './types';
+
+export const PRIVATE_FAMILY_PHOTOS: GalleryPhoto[] = [
+  {
+    id: 'priv-1',
+    src: './images/private-1.jpg',
+    caption: 'Welcome to the World',
+    subcaption: 'Tiny smile, biggest blessing',
+  },
+  {
+    id: 'priv-2',
+    src: './images/private-2.jpg',
+    caption: 'Dream Big, Little One',
+    subcaption: 'Sweet dreams & rosy balloons',
+  },
+  {
+    id: 'priv-3',
+    src: './images/private-3.jpg',
+    caption: 'So Very Loved',
+    subcaption: 'Our little family of three',
+  },
+  {
+    id: 'priv-4',
+    src: './images/private-4.jpg',
+    caption: 'A Father’s Whole World',
+    subcaption: 'First hold, forever love',
+  },
+];
+
+export const STOCK_PLACEHOLDER_PHOTOS: GalleryPhoto[] = [
+  {
+    id: 'stock-1',
+    src: './images/slide-1.svg',
+    caption: 'Welcome to the World',
+    subcaption: 'The very first chapter of a lifetime of memories',
+  },
+  {
+    id: 'stock-2',
+    src: './images/slide-2.svg',
+    caption: 'Dream Big, Little One',
+    subcaption: '3.4 kg · 52 cm · 41 weeks · Sunday · Bharani',
+  },
+  {
+    id: 'stock-3',
+    src: './images/slide-3.svg',
+    caption: 'So Very Loved',
+    subcaption: 'Thank you for celebrating this joyful moment with us',
+  },
+  {
+    id: 'stock-4',
+    src: './images/slide-4.svg',
+    caption: 'Our Greatest Joy',
+    subcaption: 'Little Miss Samaira',
+  },
+];
 
 export const DEFAULT_CONFIG: QuizConfig = {
   version: 3,
@@ -140,50 +194,6 @@ export const DEFAULT_CONFIG: QuizConfig = {
       ],
     },
   ],
-  celebrationSlides: [
-    {
-      id: 'slide-1',
-      src: './images/slide-1.svg',
-      caption: 'Hello, World — I’m Samaira',
-      subcaption: 'The very first chapter of a lifetime of memories',
-    },
-    {
-      id: 'slide-2',
-      src: './images/slide-2.svg',
-      caption: 'Sweetest Little Dreams',
-      subcaption: '3.4 kg · 52 cm · 41 weeks · Sunday · Bharani',
-    },
-    {
-      id: 'slide-3',
-      src: './images/slide-3.svg',
-      caption: 'Loved Beyond Measure',
-      subcaption: 'Thank you for celebrating this joyful moment with us',
-    },
-  ],
-  galleryPhotos: [
-    {
-      id: 'gal-1',
-      src: './images/slide-1.svg',
-      caption: 'First Tiny Footprints',
-      subcaption: 'Day One Keepsake',
-    },
-    {
-      id: 'gal-2',
-      src: './images/slide-2.svg',
-      caption: 'Under the Stars',
-      subcaption: 'Bharani Baby',
-    },
-    {
-      id: 'gal-3',
-      src: './images/slide-3.svg',
-      caption: 'Wrapped in Love',
-      subcaption: 'Coming Home',
-    },
-    {
-      id: 'gal-4',
-      src: './images/slide-4.svg',
-      caption: 'Our Greatest Joy',
-      subcaption: 'Little Miss Samaira',
-    },
-  ],
+  celebrationSlides: STOCK_PLACEHOLDER_PHOTOS,
+  galleryPhotos: STOCK_PLACEHOLDER_PHOTOS,
 };

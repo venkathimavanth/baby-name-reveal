@@ -138,45 +138,51 @@
   ],
   "celebrationSlides": [
     {
-      "id": "slide-1",
+      "id": "stock-1",
       "src": "./images/slide-1.svg",
-      "caption": "Hello, World — I’m Samaira",
+      "caption": "Welcome to the World",
       "subcaption": "The very first chapter of a lifetime of memories"
     },
     {
-      "id": "slide-2",
+      "id": "stock-2",
       "src": "./images/slide-2.svg",
-      "caption": "Sweetest Little Dreams",
+      "caption": "Dream Big, Little One",
       "subcaption": "3.4 kg · 52 cm · 41 weeks · Sunday · Bharani"
     },
     {
-      "id": "slide-3",
+      "id": "stock-3",
       "src": "./images/slide-3.svg",
-      "caption": "Loved Beyond Measure",
+      "caption": "So Very Loved",
       "subcaption": "Thank you for celebrating this joyful moment with us"
+    },
+    {
+      "id": "stock-4",
+      "src": "./images/slide-4.svg",
+      "caption": "Our Greatest Joy",
+      "subcaption": "Little Miss Samaira"
     }
   ],
   "galleryPhotos": [
     {
-      "id": "gal-1",
+      "id": "stock-1",
       "src": "./images/slide-1.svg",
-      "caption": "First Tiny Footprints",
-      "subcaption": "Day One Keepsake"
+      "caption": "Welcome to the World",
+      "subcaption": "The very first chapter of a lifetime of memories"
     },
     {
-      "id": "gal-2",
+      "id": "stock-2",
       "src": "./images/slide-2.svg",
-      "caption": "Under the Stars",
-      "subcaption": "Bharani Baby"
+      "caption": "Dream Big, Little One",
+      "subcaption": "3.4 kg · 52 cm · 41 weeks · Sunday · Bharani"
     },
     {
-      "id": "gal-3",
+      "id": "stock-3",
       "src": "./images/slide-3.svg",
-      "caption": "Wrapped in Love",
-      "subcaption": "Coming Home"
+      "caption": "So Very Loved",
+      "subcaption": "Thank you for celebrating this joyful moment with us"
     },
     {
-      "id": "gal-4",
+      "id": "stock-4",
       "src": "./images/slide-4.svg",
       "caption": "Our Greatest Joy",
       "subcaption": "Little Miss Samaira"

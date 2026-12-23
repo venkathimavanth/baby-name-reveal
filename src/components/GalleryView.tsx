@@ -63,11 +63,17 @@ export function GalleryView({ photos, babyName, onBack }: GalleryViewProps) {
                 onClick={() => setSelectedIndex(idx)}
                 className="group heirloom-card overflow-hidden rounded-2xl p-3 sm:p-4 text-left transition hover:-translate-y-1 hover:shadow-lg cursor-pointer"
               >
-                <div className="overflow-hidden rounded-xl border border-border-warm/80 bg-parchment aspect-[10/7]">
+                <div className="relative overflow-hidden rounded-xl border border-border-warm/80 bg-parchment aspect-[4/5]">
+                  <img
+                    src={photo.src}
+                    alt=""
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-0 h-full w-full scale-110 object-cover blur-xl opacity-35"
+                  />
                   <img
                     src={photo.src}
                     alt={photo.caption || `Gallery photo ${idx + 1}`}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
+                    className="relative z-[1] h-full w-full object-contain transition duration-500 group-hover:scale-[1.03]"
                   />
                 </div>
                 <div className="mt-3.5 px-1 pb-1">
