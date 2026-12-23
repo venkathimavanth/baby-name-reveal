@@ -7,7 +7,15 @@ import { LeaderboardView } from './components/LeaderboardView';
 import { QuizView } from './components/QuizView';
 import { RevealView } from './components/RevealView';
 import { WelcomeView } from './components/WelcomeView';
-import { loadConfig, loadScores, persistConfig, saveScore } from './services/storage';
+import {
+  clearCompletedSession,
+  loadConfig,
+  loadScores,
+  persistConfig,
+  readCompletedSession,
+  saveCompletedSession,
+  saveScore,
+} from './services/storage';
 import type { AnswerRecord, AppView, PlayerScore, QuizConfig, SyncStatus } from './types';
 import { generateId } from './utils/image';
 import { musicBox } from './utils/musicBox';
@@ -19,10 +27,14 @@ export function App() {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
 
-  const [view, setView] = useState<AppView>('welcome');
-  const [previousView, setPreviousView] = useState<AppView>('welcome');
-  const [playerName, setPlayerName] = useState('');
-  const [latestScore, setLatestScore] = useState<PlayerScore | null>(null);
+  const [view, setView] = useState<AppView>(() =>
+    readCompletedSession() ? 'reveal' : 'welcome'
+  );
+  const [previousView, setPreviousView] = useState<AppView>(() =>
+    readCompletedSession() ? 'reveal' : 'welcome'
+  );
+  const [playerName, setPlayerName] = useState(() => readCompletedSession()?.playerName ?? '');
+  const [latestScore, setLatestScore] = useState<PlayerScore | null>(() => readCompletedSession());
   const [quizRunKey, setQuizRunKey] = useState(0);
   // Sound is ON by default; if the browser blocks autoplay before a gesture,
   // it starts automatically on the visitor's very first click/tap/keypress.
@@ -102,10 +114,13 @@ export function App() {
   }, [refreshAll]);
 
   const navigate = (next: AppView) => {
-    if (view !== next && (view === 'welcome' || view === 'reveal')) {
+    // If the user already completed the quiz, clicking Home/Welcome sends them to the Reveal screen
+    // until they explicitly choose "Let Another Guest Play".
+    const target: AppView = next === 'welcome' && latestScore ? 'reveal' : next;
+    if (view !== target && (view === 'welcome' || view === 'reveal')) {
       setPreviousView(view);
     }
-    setView(next);
+    setView(target);
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
@@ -139,6 +154,7 @@ export function App() {
       completedAt: new Date().toISOString(),
     };
 
+    saveCompletedSession(entry);
     setLatestScore(entry);
     setPreviousView('reveal');
     setView('reveal');
@@ -210,8 +226,12 @@ export function App() {
             onOpenGallery={() => navigate('gallery')}
             onOpenLeaderboard={() => navigate('leaderboard')}
             onPlayAgain={() => {
+              clearCompletedSession();
               setPlayerName('');
-              navigate('welcome');
+              setLatestScore(null);
+              setPreviousView('welcome');
+              setView('welcome');
+              window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
           />
         )}

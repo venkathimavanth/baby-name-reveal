@@ -4,6 +4,37 @@ import type { PlayerScore, QuizConfig, SyncStatus } from '../types';
 const CONFIG_STORAGE_KEY = 'baby_reveal_config_v3';
 const SCORES_STORAGE_KEY = 'baby_reveal_scores_v1';
 const SUPABASE_SETTINGS_KEY = 'baby_reveal_supabase_v1';
+const COMPLETED_SESSION_KEY = 'baby_reveal_completed_session_v1';
+
+export function readCompletedSession(): PlayerScore | null {
+  try {
+    const raw = localStorage.getItem(COMPLETED_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Partial<PlayerScore>;
+    if (parsed && typeof parsed.playerName === 'string' && parsed.playerName.trim()) {
+      return parsed as PlayerScore;
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
+export function saveCompletedSession(entry: PlayerScore): void {
+  try {
+    localStorage.setItem(COMPLETED_SESSION_KEY, JSON.stringify(entry));
+  } catch {
+    // ignore storage quota errors
+  }
+}
+
+export function clearCompletedSession(): void {
+  try {
+    localStorage.removeItem(COMPLETED_SESSION_KEY);
+  } catch {
+    // ignore
+  }
+}
 
 interface SupabaseCreds {
   url: string;
