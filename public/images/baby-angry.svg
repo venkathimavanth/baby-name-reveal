@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <radialGradient id="bgAngry" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#fffaf8"/>
+      <stop offset="100%" stop-color="#f4e2de"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="600" rx="28" fill="url(#bgAngry)"/>
+  <circle cx="300" cy="300" r="245" fill="none" stroke="#b86b5e" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.5"/>
+  <!-- Little grumpy steam puffs -->
+  <g stroke="#b86b5e" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.7">
+    <path d="M148 168 c-12 -14 10 -28 20 -14"/>
+    <path d="M448 162 c12 -14 26 2 14 16"/>
+    <path d="M465 135 l12 -10 M435 126 l-2 -14"/>
+  </g>
+  <!-- Baby curl (slightly ruffled) -->
+  <path d="M294 162 c-26 -24 8 -54 24 -26 c6 10 -4 26 -14 20" fill="none" stroke="#7d6448" stroke-width="8" stroke-linecap="round"/>
+  <!-- Ears -->
+  <circle cx="168" cy="312" r="30" fill="#f7d8ca" stroke="#dfa99b" stroke-width="3"/>
+  <circle cx="432" cy="312" r="30" fill="#f7d8ca" stroke="#dfa99b" stroke-width="3"/>
+  <!-- Head -->
+  <circle cx="300" cy="305" r="136" fill="#fbe1d3" stroke="#dfa99b" stroke-width="4"/>
+  <!-- Puffed angry cheeks -->
+  <ellipse cx="218" cy="340" rx="34" ry="22" fill="#d88276" opacity="0.55"/>
+  <ellipse cx="382" cy="340" rx="34" ry="22" fill="#d88276" opacity="0.55"/>
+  <!-- Furrowed brows -->
+  <path d="M222 252 l56 26" fill="none" stroke="#6c5240" stroke-width="8" stroke-linecap="round"/>
+  <path d="M378 252 l-56 26" fill="none" stroke="#6c5240" stroke-width="8" stroke-linecap="round"/>
+  <!-- Determined eyes -->
+  <circle cx="252" cy="296" r="11" fill="#4a3f37"/>
+  <circle cx="348" cy="296" r="11" fill="#4a3f37"/>
+  <circle cx="255" cy="292" r="3" fill="#fff"/>
+  <circle cx="351" cy="292" r="3" fill="#fff"/>
+  <!-- Nose -->
+  <path d="M294 319 q6 -5 12 0" fill="none" stroke="#cc8d7e" stroke-width="4" stroke-linecap="round"/>
+  <!-- Adorable big pout / frown -->
+  <path d="M254 378 q46 -38 92 0" fill="none" stroke="#8e4f46" stroke-width="9" stroke-linecap="round"/>
+  <path d="M282 365 q18 -8 36 0" fill="none" stroke="#d59489" stroke-width="4" stroke-linecap="round"/>
+  <!-- Little blush collar -->
+  <path d="M208 424 q92 52 184 0" fill="none" stroke="#b86b5e" stroke-width="18" stroke-linecap="round"/>
+</svg>

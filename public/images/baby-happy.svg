@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 600">
+  <defs>
+    <radialGradient id="bgHappy" cx="50%" cy="40%" r="65%">
+      <stop offset="0%" stop-color="#fffdf8"/>
+      <stop offset="100%" stop-color="#e7efe8"/>
+    </radialGradient>
+  </defs>
+  <rect width="600" height="600" rx="28" fill="url(#bgHappy)"/>
+  <circle cx="300" cy="300" r="245" fill="none" stroke="#c4a46a" stroke-width="1.5" stroke-dasharray="6 8" opacity="0.65"/>
+  <!-- Sparkles -->
+  <g fill="#c4a46a">
+    <path d="M135 155 l6 16 l16 6 l-16 6 l-6 16 l-6-16 l-16-6 l16-6z"/>
+    <path d="M470 130 l5 13 l13 5 l-13 5 l-5 13 l-5-13 l-13-5 l13-5z" opacity="0.85"/>
+    <path d="M485 375 l4 11 l11 4 l-11 4 l-4 11 l-4-11 l-11-4 l11-4z" opacity="0.7"/>
+    <circle cx="120" cy="375" r="5" opacity="0.65"/>
+  </g>
+  <!-- Baby curl -->
+  <path d="M292 162 c-22 -22 14 -50 28 -22 c8 18 -14 28 -20 12" fill="none" stroke="#7d6448" stroke-width="8" stroke-linecap="round"/>
+  <!-- Ears -->
+  <circle cx="168" cy="312" r="30" fill="#f7dfd0" stroke="#e4c2ad" stroke-width="3"/>
+  <circle cx="432" cy="312" r="30" fill="#f7dfd0" stroke="#e4c2ad" stroke-width="3"/>
+  <!-- Head -->
+  <circle cx="300" cy="305" r="136" fill="#fbe7d9" stroke="#e5c7b2" stroke-width="4"/>
+  <!-- Rosy cheeks -->
+  <ellipse cx="222" cy="340" rx="28" ry="18" fill="#e8a79c" opacity="0.5"/>
+  <ellipse cx="378" cy="340" rx="28" ry="18" fill="#e8a79c" opacity="0.5"/>
+  <!-- Happy curved eyes -->
+  <path d="M228 286 q24 -26 48 0" fill="none" stroke="#4a3f37" stroke-width="9" stroke-linecap="round"/>
+  <path d="M324 286 q24 -26 48 0" fill="none" stroke="#4a3f37" stroke-width="9" stroke-linecap="round"/>
+  <!-- Joyful brows -->
+  <path d="M236 250 q16 -10 32 0" fill="none" stroke="#9e8268" stroke-width="4" stroke-linecap="round"/>
+  <path d="M332 250 q16 -10 32 0" fill="none" stroke="#9e8268" stroke-width="4" stroke-linecap="round"/>
+  <!-- Nose -->
+  <path d="M294 316 q6 6 12 0" fill="none" stroke="#d5a98f" stroke-width="4" stroke-linecap="round"/>
+  <!-- Big happy open smile -->
+  <path d="M248 352 q52 58 104 0 z" fill="#b96d64"/>
+  <path d="M272 374 q28 18 56 0" fill="none" stroke="#e59c94" stroke-width="8" stroke-linecap="round"/>
+  <!-- Soft sage bow/bib collar -->
+  <path d="M208 424 q92 52 184 0" fill="none" stroke="#5f7464" stroke-width="18" stroke-linecap="round"/>
+</svg>
