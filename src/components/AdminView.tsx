@@ -298,9 +298,6 @@ export function AdminView({
             Parents Only
           </p>
           <h1 className="mt-2 font-display text-4xl font-medium text-ink">Admin Studio</h1>
-          <p className="mt-2 text-xs sm:text-sm text-ink-muted">
-            Enter your Admin PIN to customize questions, baby reaction photos, slideshow, and scores.
-          </p>
 
           <form onSubmit={handleUnlock} className="mt-6 space-y-3">
             <input
@@ -323,10 +320,6 @@ export function AdminView({
               Unlock Studio
             </button>
           </form>
-
-          <p className="mt-5 text-[11px] leading-relaxed text-ink-muted">
-            Lightweight screen lock to prevent curious guests from accidentally editing the quiz.
-          </p>
 
           <button
             type="button"
