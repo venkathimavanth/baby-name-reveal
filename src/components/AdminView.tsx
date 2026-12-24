@@ -1050,7 +1050,14 @@ export function AdminView({
                   <tbody className="divide-y divide-border-warm/60">
                     {scores.map((s) => (
                       <tr key={s.id}>
-                        <td className="py-2.5 pr-3 font-medium text-ink">{s.playerName}</td>
+                        <td className="py-2.5 pr-3">
+                          <span className="font-medium text-ink">{s.playerName}</span>
+                          {s.firstMessage && (
+                            <p className="mt-0.5 text-xs italic text-ink-muted max-w-xs">
+                              “{s.firstMessage}”
+                            </p>
+                          )}
+                        </td>
                         <td className="py-2.5 pr-3 tabular-nums">
                           {s.score} / {s.totalQuestions}
                         </td>

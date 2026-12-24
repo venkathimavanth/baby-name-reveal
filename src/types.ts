@@ -48,6 +48,8 @@ export interface AnswerRecord {
   firstGuessIndex: number;
   correctFirstTry: boolean;
   attempts: number;
+  text?: string;
+  targetScoreId?: string;
 }
 
 export interface PlayerScore {
@@ -59,6 +61,7 @@ export interface PlayerScore {
   nameAttempts: number;
   answers: AnswerRecord[];
   completedAt: string;
+  firstMessage?: string;
   source?: 'local' | 'server' | 'cloud';
 }
 

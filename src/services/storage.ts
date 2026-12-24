@@ -326,6 +326,50 @@ export function sortScores(scores: PlayerScore[]): PlayerScore[] {
   });
 }
 
+const FIRST_MESSAGE_SENTINEL = '__first_message__';
+
+function mergeScoreAndMessageRows(rawScores: PlayerScore[]): PlayerScore[] {
+  const realScores: PlayerScore[] = [];
+  const latestMessageByTarget = new Map<string, { text: string; at: number }>();
+
+  for (const row of rawScores) {
+    const answers = Array.isArray(row.answers) ? row.answers : [];
+    const msgEntry = answers.find((a) => a && a.questionId === FIRST_MESSAGE_SENTINEL);
+    if (row.totalQuestions === 0 && msgEntry && typeof msgEntry.text === 'string') {
+      const targetId = msgEntry.targetScoreId || row.id.replace(/^msg-/, '');
+      const at = new Date(row.completedAt || 0).getTime();
+      const prev = latestMessageByTarget.get(targetId);
+      if (!prev || at >= prev.at) {
+        latestMessageByTarget.set(targetId, { text: msgEntry.text.trim(), at });
+      }
+      continue;
+    }
+
+    const inlineMsg =
+      typeof row.firstMessage === 'string' && row.firstMessage.trim()
+        ? row.firstMessage.trim()
+        : typeof msgEntry?.text === 'string' && msgEntry.text.trim()
+        ? msgEntry.text.trim()
+        : undefined;
+
+    realScores.push({
+      ...row,
+      answers: answers.filter((a) => a && a.questionId !== FIRST_MESSAGE_SENTINEL),
+      firstMessage: inlineMsg,
+    });
+  }
+
+  return sortScores(
+    realScores.map((s) => {
+      const attached = latestMessageByTarget.get(s.id);
+      if (attached && attached.text) {
+        return { ...s, firstMessage: attached.text };
+      }
+      return s;
+    })
+  );
+}
+
 export async function loadScores(): Promise<{ scores: PlayerScore[]; status: SyncStatus }> {
   const creds = getSupabaseCreds();
   const localScores = readLocalScores();
@@ -333,7 +377,7 @@ export async function loadScores(): Promise<{ scores: PlayerScore[]; status: Syn
   if (creds) {
     try {
       const res = await fetch(
-        `${creds.url}/rest/v1/quiz_scores?select=id,player_name,score,total_questions,name_guessed_first_try,name_attempts,answers,completed_at&order=score.desc,completed_at.desc&limit=250`,
+        `${creds.url}/rest/v1/quiz_scores?select=id,player_name,score,total_questions,name_guessed_first_try,name_attempts,answers,completed_at&order=completed_at.desc&limit=500`,
         { headers: supabaseHeaders(creds.anonKey) }
       );
       if (!res.ok) {
@@ -350,7 +394,7 @@ export async function loadScores(): Promise<{ scores: PlayerScore[]; status: Syn
         answers: PlayerScore['answers'];
         completed_at: string;
       }>;
-      const cloudScores: PlayerScore[] = rows.map((r) => ({
+      const cloudRaw: PlayerScore[] = rows.map((r) => ({
         id: r.id,
         playerName: r.player_name,
         score: r.score,
@@ -363,7 +407,7 @@ export async function loadScores(): Promise<{ scores: PlayerScore[]; status: Syn
       }));
 
       return {
-        scores: sortScores(cloudScores),
+        scores: mergeScoreAndMessageRows(cloudRaw),
         status: {
           mode: 'supabase',
           connected: true,
@@ -372,7 +416,7 @@ export async function loadScores(): Promise<{ scores: PlayerScore[]; status: Syn
       };
     } catch (err) {
       return {
-        scores: sortScores(localScores),
+        scores: mergeScoreAndMessageRows(localScores),
         status: {
           mode: 'supabase',
           connected: false,
@@ -388,7 +432,7 @@ export async function loadScores(): Promise<{ scores: PlayerScore[]; status: Syn
     const contentType = res.headers.get('content-type') || '';
     if (res.ok && contentType.includes('application/json')) {
       const data = (await res.json()) as { scores?: PlayerScore[] };
-      const serverScores = sortScores(Array.isArray(data.scores) ? data.scores : []);
+      const serverScores = mergeScoreAndMessageRows(Array.isArray(data.scores) ? data.scores : []);
       saveLocalScores(serverScores);
       return {
         scores: serverScores,
@@ -400,7 +444,7 @@ export async function loadScores(): Promise<{ scores: PlayerScore[]; status: Syn
   }
 
   return {
-    scores: sortScores(localScores),
+    scores: mergeScoreAndMessageRows(localScores),
     status: { mode: 'local', connected: true },
   };
 }
@@ -469,6 +513,103 @@ export async function saveScore(entry: PlayerScore): Promise<{ scores: PlayerSco
   return { scores: updatedLocal, status: { mode: 'local', connected: true } };
 }
 
+export async function saveFirstMessage(
+  targetScore: PlayerScore,
+  message: string
+): Promise<{ scores: PlayerScore[]; status: SyncStatus }> {
+  const cleaned = message.trim().slice(0, 300);
+  const updatedScore: PlayerScore = { ...targetScore, firstMessage: cleaned };
+
+  // Keep local session & local score cache updated immediately
+  saveCompletedSession(updatedScore);
+  const localUpdated = readLocalScores().map((s) =>
+    s.id === targetScore.id ? { ...s, firstMessage: cleaned } : s
+  );
+  if (!localUpdated.some((s) => s.id === targetScore.id)) {
+    localUpdated.unshift(updatedScore);
+  }
+  saveLocalScores(sortScores(localUpdated));
+
+  const msgId = `msg-${targetScore.id}-${Date.now().toString(36)}`;
+  const msgAnswers: PlayerScore['answers'] = [
+    {
+      questionId: FIRST_MESSAGE_SENTINEL,
+      firstGuessIndex: -1,
+      correctFirstTry: false,
+      attempts: 0,
+      text: cleaned,
+      targetScoreId: targetScore.id,
+    },
+  ];
+  const nowIso = new Date().toISOString();
+  const creds = getSupabaseCreds();
+
+  if (creds) {
+    try {
+      const res = await fetch(`${creds.url}/rest/v1/quiz_scores`, {
+        method: 'POST',
+        headers: supabaseHeaders(creds.anonKey, 'return=minimal'),
+        body: JSON.stringify({
+          id: msgId,
+          player_name: targetScore.playerName,
+          score: 0,
+          total_questions: 0,
+          name_guessed_first_try: false,
+          name_attempts: 0,
+          answers: msgAnswers,
+          completed_at: nowIso,
+        }),
+      });
+      if (!res.ok) {
+        const errText = await res.text();
+        throw new Error(errText || `HTTP ${res.status}`);
+      }
+      return await loadScores();
+    } catch (err) {
+      return {
+        scores: sortScores(localUpdated),
+        status: {
+          mode: 'supabase',
+          connected: false,
+          error: err instanceof Error ? err.message : 'Message saved locally only.',
+        },
+      };
+    }
+  }
+
+  // Try shared Node server API
+  try {
+    const res = await fetch('./api/scores', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        id: msgId,
+        playerName: targetScore.playerName,
+        score: 0,
+        totalQuestions: 0,
+        nameGuessedFirstTry: false,
+        nameAttempts: 0,
+        answers: msgAnswers,
+        completedAt: nowIso,
+      }),
+    });
+    const contentType = res.headers.get('content-type') || '';
+    if (res.ok && contentType.includes('application/json')) {
+      const data = (await res.json()) as { scores?: PlayerScore[] };
+      const merged = mergeScoreAndMessageRows(Array.isArray(data.scores) ? data.scores : []);
+      saveLocalScores(merged);
+      return {
+        scores: merged,
+        status: { mode: 'server', connected: true, lastSyncedAt: nowIso },
+      };
+    }
+  } catch {
+    // static-only host fallback
+  }
+
+  return { scores: sortScores(localUpdated), status: { mode: 'local', connected: true } };
+}
+
 export async function deleteScore(scoreId: string): Promise<{ scores: PlayerScore[]; status: SyncStatus }> {
   const creds = getSupabaseCreds();
 
@@ -487,6 +628,14 @@ export async function deleteScore(scoreId: string): Promise<{ scores: PlayerScor
         const errText = await res.text();
         throw new Error(errText || `HTTP ${res.status}`);
       }
+      // Best-effort cleanup of companion message rows for this score
+      void fetch(
+        `${creds.url}/rest/v1/quiz_scores?id=like.${encodeURIComponent(`msg-${scoreId}%`)}`,
+        {
+          method: 'DELETE',
+          headers: supabaseHeaders(creds.anonKey),
+        }
+      ).catch(() => {});
       return await loadScores();
     } catch (err) {
       return {
@@ -569,9 +718,10 @@ export async function clearAllScores(): Promise<{ scores: PlayerScore[]; status:
 }
 
 export function exportScoresAsCsv(scores: PlayerScore[]): string {
-  const header = ['Rank', 'Name', 'Score', 'Total Questions', 'Accuracy %', 'Name First Try', 'Name Attempts', 'Completed At'];
+  const header = ['Rank', 'Name', 'Score', 'Total Questions', 'Accuracy %', 'Name First Try', 'Name Attempts', 'First Message', 'Completed At'];
   const rows = sortScores(scores).map((s, i) => {
     const pct = s.totalQuestions ? Math.round((s.score / s.totalQuestions) * 100) : 0;
+    const msg = (s.firstMessage ?? '').replace(/"/g, '""');
     return [
       i + 1,
       `"${s.playerName.replace(/"/g, '""')}"`,
@@ -580,6 +730,7 @@ export function exportScoresAsCsv(scores: PlayerScore[]): string {
       `${pct}%`,
       s.nameGuessedFirstTry ? 'Yes' : 'No',
       s.nameAttempts,
+      `"${msg}"`,
       `"${s.completedAt}"`,
     ].join(',');
   });

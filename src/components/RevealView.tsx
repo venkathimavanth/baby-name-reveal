@@ -1,22 +1,28 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import confetti from 'canvas-confetti';
 import {
   Award,
   Check,
   ChevronLeft,
   ChevronRight,
+  Heart,
   Images,
+  MessageCircleHeart,
   Pause,
   Play,
   RotateCcw,
+  Send,
   Share2,
   Sparkles,
 } from 'lucide-react';
 import type { PlayerScore, QuizConfig } from '../types';
+import { formatShortDate } from '../utils/image';
 
 interface RevealViewProps {
   config: QuizConfig;
   latestScore: PlayerScore | null;
+  scores: PlayerScore[];
+  onSaveMessage: (message: string) => Promise<void>;
   onOpenGallery: () => void;
   onOpenLeaderboard: () => void;
   onPlayAgain: () => void;
@@ -25,6 +31,8 @@ interface RevealViewProps {
 export function RevealView({
   config,
   latestScore,
+  scores,
+  onSaveMessage,
   onOpenGallery,
   onOpenLeaderboard,
   onPlayAgain,
@@ -37,6 +45,41 @@ export function RevealView({
   const [slideIndex, setSlideIndex] = useState(0);
   const [isPlaying, setIsPlaying] = useState(true);
   const [copied, setCopied] = useState(false);
+
+  const [messageText, setMessageText] = useState(latestScore?.firstMessage ?? '');
+  const [savingMsg, setSavingMsg] = useState(false);
+  const [msgSaved, setMsgSaved] = useState(Boolean(latestScore?.firstMessage));
+  const [msgError, setMsgError] = useState('');
+
+  useEffect(() => {
+    if (latestScore?.firstMessage) {
+      setMessageText(latestScore.firstMessage);
+      setMsgSaved(true);
+    }
+  }, [latestScore?.id, latestScore?.firstMessage]);
+
+  const handleMessageSubmit = async (e: FormEvent) => {
+    e.preventDefault();
+    const cleaned = messageText.trim();
+    if (!cleaned) {
+      setMsgError('Write a sweet little note before sending!');
+      return;
+    }
+    setMsgError('');
+    setSavingMsg(true);
+    try {
+      await onSaveMessage(cleaned);
+      setMsgSaved(true);
+    } catch {
+      setMsgError('Could not save your message right now. Please try again.');
+    } finally {
+      setSavingMsg(false);
+    }
+  };
+
+  const guestMessages = [...scores]
+    .filter((s) => Boolean(s.firstMessage?.trim()))
+    .sort((a, b) => new Date(b.completedAt).getTime() - new Date(a.completedAt).getTime());
 
   const fireCelebration = useCallback(() => {
     const colors = ['#c4a46a', '#5f7464', '#faf7f2', '#e8dcc4', '#b86b5e'];
@@ -302,6 +345,94 @@ export function RevealView({
             Let Another Guest Play
           </button>
         </div>
+
+        {/* First Message Input Box */}
+        {latestScore && (
+          <div className="mx-auto mt-10 max-w-xl border-t border-border-warm/80 pt-9 text-left">
+            <div className="text-center">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.22em] text-champagne-dark">
+                <MessageCircleHeart className="h-4 w-4" />
+                Leave a Keepsake Note
+              </p>
+              <h2 className="mt-1.5 font-display text-3xl sm:text-4xl font-medium text-ink">
+                What is your first message to me?
+              </h2>
+            </div>
+
+            <form onSubmit={(e) => void handleMessageSubmit(e)} className="mt-5 space-y-3">
+              <textarea
+                rows={3}
+                maxLength={300}
+                value={messageText}
+                onChange={(e) => {
+                  setMessageText(e.target.value);
+                  setMsgSaved(false);
+                  if (msgError) setMsgError('');
+                }}
+                placeholder={`Write a wish, blessing, or sweet note for ${config.babyName}…`}
+                className="w-full rounded-2xl border border-border-warm bg-ivory px-4 py-3.5 text-sm sm:text-base text-ink placeholder:text-ink-muted/60 outline-none transition focus:border-sage focus:bg-cream focus:ring-4 focus:ring-sage/10 resize-none"
+              />
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs text-ink-muted">
+                  {msgError ? (
+                    <span className="font-medium text-blush">{msgError}</span>
+                  ) : msgSaved ? (
+                    <span className="inline-flex items-center gap-1 font-medium text-sage-dark">
+                      <Check className="h-3.5 w-3.5" />
+                      Saved! Thank you for the love.
+                    </span>
+                  ) : (
+                    `${messageText.length} / 300`
+                  )}
+                </span>
+
+                <button
+                  type="submit"
+                  disabled={savingMsg}
+                  className="inline-flex items-center gap-2 rounded-full bg-sage px-5 py-2.5 text-xs sm:text-sm font-semibold text-cream shadow-sm transition hover:bg-sage-dark disabled:opacity-60 cursor-pointer"
+                >
+                  <Send className="h-3.5 w-3.5" />
+                  {savingMsg
+                    ? 'Saving…'
+                    : msgSaved
+                    ? 'Message Saved'
+                    : latestScore.firstMessage
+                    ? 'Update Message'
+                    : 'Send Message'}
+                </button>
+              </div>
+            </form>
+          </div>
+        )}
+
+        {/* Shared Wall of First Messages */}
+        {guestMessages.length > 0 && (
+          <div className="mx-auto mt-10 max-w-2xl border-t border-border-warm/80 pt-9">
+            <div className="text-center mb-6">
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold uppercase tracking-[0.24em] text-champagne-dark">
+                <Heart className="h-3.5 w-3.5 fill-champagne/30" />
+                First Messages for {config.babyName}
+              </p>
+            </div>
+
+            <div className="grid gap-4 sm:grid-cols-2 text-left">
+              {guestMessages.map((entry) => (
+                <article
+                  key={`msg-card-${entry.id}`}
+                  className="flex flex-col justify-between rounded-2xl border border-border-warm bg-ivory/80 p-4 sm:p-5 shadow-xs"
+                >
+                  <p className="font-display text-xl italic leading-relaxed text-ink">
+                    “{entry.firstMessage}”
+                  </p>
+                  <div className="mt-4 flex items-center justify-between gap-2 border-t border-border-warm/60 pt-2.5 text-xs text-ink-muted">
+                    <span className="font-semibold text-sage-dark">— {entry.playerName}</span>
+                    <span>{formatShortDate(entry.completedAt)}</span>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </section>
   );

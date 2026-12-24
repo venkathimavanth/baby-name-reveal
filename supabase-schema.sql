@@ -56,3 +56,8 @@ drop policy if exists "Public delete quiz_scores" on public.quiz_scores;
 create policy "Public delete quiz_scores"
   on public.quiz_scores for delete
   using (true);
+
+drop policy if exists "Public update quiz_scores" on public.quiz_scores;
+create policy "Public update quiz_scores"
+  on public.quiz_scores for update
+  using (true);

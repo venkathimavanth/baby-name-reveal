@@ -1,4 +1,4 @@
-import { ArrowLeft, Award, RefreshCw, Sparkles, Trophy } from 'lucide-react';
+import { ArrowLeft, Award, Heart, RefreshCw, Sparkles, Trophy } from 'lucide-react';
 import type { PlayerScore } from '../types';
 import { formatShortDate } from '../utils/image';
 
@@ -120,6 +120,12 @@ export function LeaderboardView({
                       <td className="px-5 py-3.5">{rankBadge(idx)}</td>
                       <td className="px-4 py-3.5">
                         <span className="font-medium text-ink">{entry.playerName}</span>
+                        {entry.firstMessage && (
+                          <p className="mt-1 flex items-start gap-1.5 font-display text-base italic leading-snug text-ink-muted max-w-xs">
+                            <Heart className="mt-1 h-3 w-3 shrink-0 fill-champagne/35 text-champagne-dark" />
+                            <span>“{entry.firstMessage}”</span>
+                          </p>
+                        )}
                       </td>
                       <td className="px-4 py-3.5">
                         <div className="flex items-center gap-2.5">

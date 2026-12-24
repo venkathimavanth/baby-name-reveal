@@ -15,6 +15,7 @@ import {
   readCompletedSession,
   resolveShowPhotosFlag,
   saveCompletedSession,
+  saveFirstMessage,
   saveScore,
 } from './services/storage';
 import type { AnswerRecord, AppView, PlayerScore, QuizConfig, SyncStatus } from './types';
@@ -175,10 +176,23 @@ export function App() {
     return status;
   };
 
+  const handleSaveFirstMessage = async (message: string) => {
+    if (!latestScore) return;
+    const updated = { ...latestScore, firstMessage: message.trim() };
+    setLatestScore(updated);
+    const saved = await saveFirstMessage(latestScore, message);
+    setScores(saved.scores);
+    setSyncStatus(saved.status);
+  };
+
   // Keep slideshow and gallery showing the exact same photo set based on the saved ?images=true flag.
   const activePhotos = showRealPhotos ? PRIVATE_FAMILY_PHOTOS : STOCK_PLACEHOLDER_PHOTOS;
   const effectiveConfig: QuizConfig = {
     ...config,
+    babyBirthMeta:
+      config.babyBirthMeta?.includes('Born on a Sunday') || !config.babyBirthMeta
+        ? DEFAULT_CONFIG.babyBirthMeta
+        : config.babyBirthMeta,
     celebrationSlides: activePhotos,
     galleryPhotos: activePhotos,
   };
@@ -233,6 +247,8 @@ export function App() {
           <RevealView
             config={effectiveConfig}
             latestScore={latestScore}
+            scores={scores}
+            onSaveMessage={handleSaveFirstMessage}
             onOpenGallery={() => navigate('gallery')}
             onOpenLeaderboard={() => navigate('leaderboard')}
             onPlayAgain={() => {
