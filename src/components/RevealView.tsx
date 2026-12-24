@@ -119,8 +119,8 @@ export function RevealView({
           <Sparkles className="h-3.5 w-3.5" />
         </p>
 
-        <h1 className="mt-4 font-display text-5xl sm:text-7xl font-semibold tracking-tight gold-shimmer leading-[1.08]">
-          {config.babyName}
+        <h1 className="mt-4 font-display text-4xl sm:text-6xl font-semibold tracking-tight gold-shimmer leading-[1.12]">
+          Samaira V Palempati
         </h1>
 
         {config.babyBirthMeta && (
