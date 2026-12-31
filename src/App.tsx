@@ -116,10 +116,18 @@ export function App() {
     void refreshAll();
   }, [refreshAll]);
 
+  const hasCompletedQuiz = Boolean(latestScore);
+
   const navigate = (next: AppView) => {
+    // Keep Gallery hidden until the guest has guessed the name and completed the quiz.
     // If the user already completed the quiz, clicking Home/Welcome sends them to the Reveal screen
     // until they explicitly choose "Let Another Guest Play".
-    const target: AppView = next === 'welcome' && latestScore ? 'reveal' : next;
+    const target: AppView =
+      next === 'gallery' && !hasCompletedQuiz
+        ? 'welcome'
+        : next === 'welcome' && hasCompletedQuiz
+          ? 'reveal'
+          : next;
     if (view !== target && (view === 'welcome' || view === 'reveal')) {
       setPreviousView(view);
     }
@@ -217,6 +225,7 @@ export function App() {
         currentView={view}
         onNavigate={navigate}
         hasScores={scores.length > 0}
+        canViewGallery={hasCompletedQuiz}
         musicPlaying={musicPlaying}
         onToggleMusic={() => void handleToggleMusic()}
       />
@@ -229,7 +238,6 @@ export function App() {
             lastPlayerName={playerName}
             onStart={handleStartQuiz}
             onOpenLeaderboard={() => navigate('leaderboard')}
-            onOpenGallery={() => navigate('gallery')}
           />
         )}
 
@@ -262,7 +270,7 @@ export function App() {
           />
         )}
 
-        {view === 'gallery' && (
+        {view === 'gallery' && hasCompletedQuiz && (
           <GalleryView
             photos={effectiveConfig.galleryPhotos}
             babyName={effectiveConfig.babyName}

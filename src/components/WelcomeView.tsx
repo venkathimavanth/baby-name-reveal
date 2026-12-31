@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react';
-import { ArrowRight, Award, Heart, Images, Sparkles } from 'lucide-react';
+import { ArrowRight, Award, Heart, Sparkles } from 'lucide-react';
 import type { QuizConfig } from '../types';
 
 interface WelcomeViewProps {
@@ -8,7 +8,6 @@ interface WelcomeViewProps {
   lastPlayerName: string;
   onStart: (playerName: string) => void;
   onOpenLeaderboard: () => void;
-  onOpenGallery: () => void;
 }
 
 export function WelcomeView({
@@ -17,7 +16,6 @@ export function WelcomeView({
   lastPlayerName,
   onStart,
   onOpenLeaderboard,
-  onOpenGallery,
 }: WelcomeViewProps) {
   const [name, setName] = useState(lastPlayerName);
   const [error, setError] = useState('');
@@ -108,15 +106,6 @@ export function WelcomeView({
             <span>
               Family &amp; Friends Leaderboard{totalScores > 0 ? ` (${totalScores})` : ''}
             </span>
-          </button>
-          <span className="h-3.5 w-px bg-border-warm" aria-hidden="true" />
-          <button
-            type="button"
-            onClick={onOpenGallery}
-            className="inline-flex items-center gap-1.5 text-ink-muted transition hover:text-sage-dark cursor-pointer"
-          >
-            <Images className="h-4 w-4 text-champagne-dark" />
-            <span>Explore Gallery</span>
           </button>
         </div>
       </div>

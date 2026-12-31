@@ -6,6 +6,7 @@ interface HeaderProps {
   currentView: AppView;
   onNavigate: (view: AppView) => void;
   hasScores: boolean;
+  canViewGallery: boolean;
   musicPlaying: boolean;
   onToggleMusic: () => void;
 }
@@ -15,6 +16,7 @@ export function Header({
   currentView,
   onNavigate,
   hasScores,
+  canViewGallery,
   musicPlaying,
   onToggleMusic,
 }: HeaderProps) {
@@ -66,14 +68,16 @@ export function Header({
             <span className="hidden md:inline">{musicPlaying ? 'Music' : 'Muted'}</span>
           </button>
 
-          <button
-            type="button"
-            onClick={() => onNavigate('gallery')}
-            className={navBtnClass(currentView === 'gallery')}
-          >
-            <Images className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
-            <span className="hidden sm:inline">Gallery</span>
-          </button>
+          {canViewGallery && (
+            <button
+              type="button"
+              onClick={() => onNavigate('gallery')}
+              className={navBtnClass(currentView === 'gallery')}
+            >
+              <Images className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <span className="hidden sm:inline">Gallery</span>
+            </button>
+          )}
 
           <button
             type="button"
